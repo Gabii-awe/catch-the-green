@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Catch the Symbiotic Token</title>
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      color: #4CAF50;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    h1 {
+      margin: 10px 0;
+      text-shadow: 0 0 8px #4CAF50, 0 0 16px #00ff66;
+      font-size: 26px;
+      letter-spacing: 2px;
+    }
+    #gameCanvas {
+      background: #111;
+      border: 2px solid #4CAF50;
+      display: block;
+      margin: 0 auto;
+      box-shadow: 0 0 20px #00ff66;
+    }
+    #score {
+      margin: 8px;
+      font-size: 18px;
+    }
+    #factBox {
+      margin: 10px auto;
+      width: 80%;
+      max-width: 400px;
+      padding: 8px;
+      color: #00ff66;
+      border: 1px solid #4CAF50;
+      border-radius: 6px;
+      display: none;
+      background: rgba(0,0,0,0.7);
+    }
+    .controls {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn {
+      background: #4CAF50;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.95); }
+  </style>
+</head>
+<body>
+  <h1>SYMBIOTIC 🟢 Catch the Token!</h1>
+
+  <canvas id="gameCanvas" width="400" height="600"></canvas>
+  <div id="score">Score: 0</div>
+
+  <div class="controls">
+    <button id="leftBtn" class="btn">◀ Left</button>
+    <button id="catchBtn" class="btn">Catch 🟢</button>
+    <button id="rightBtn" class="btn">Right ▶</button>
+  </div>
+
+  <div id="factBox"></div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+    const factBox = document.getElementById("factBox");
+
+    let basket = { x: 170, y: 550, width: 60, height: 20 };
+    let token = { x: randX(), y: 0, radius: 15 };
+    let score = 0;
+    let speed = 3;
+
+    const facts = [
+      "Tanssi ",
+      "Omni ",
+      "Cycle ",
+      "Ditto Network ",
+      "Kalypso " ,
+      "Spark " ,
+      "Primev " ,
+      "Hyperlane "
+    ];
+
+    function randX() {
+      return Math.random() * (canvas.width - 30) + 15;
+    }
+
+    function resetToken() {
+      token.y = -20;
+      token.x = randX();
+    }
+
+    function showFact() {
+      const randomFact = facts[Math.floor(Math.random() * facts.length)];
+      factBox.innerText = randomFact;
+      factBox.style.display = "block";
+      setTimeout(() => factBox.style.display = "none", 2500);
+    }
+
+    function drawBasket() {
+      ctx.fillStyle = "#4CAF50";
+      ctx.fillRect(basket.x, basket.y, basket.width, basket.height);
+    }
+
+    function drawToken() {
+      ctx.beginPath();
+      ctx.arc(token.x, token.y, token.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#00ff66";
+      ctx.shadowColor = "#00ff66";
+      ctx.shadowBlur = 20;
+      ctx.fill();
+      ctx.closePath();
+      ctx.shadowBlur = 0;
+    }
+
+    function updateToken() {
+      token.y += speed;
+      if (token.y > canvas.height) {
+        resetToken();
+        score--; // missed
+      }
+    }
+
+    function checkCollision() {
+      return (
+        token.y + token.radius > basket.y &&
+        token.x > basket.x &&
+        token.x < basket.x + basket.width
+      );
+    }
+
+    function attemptCatch() {
+      if (checkCollision()) {
+        score++;
+        resetToken();
+        speed += 0.2;
+        if (score % 5 === 0) showFact();
+      } else {
+        score--; // penalty for wrong catch
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBasket();
+      drawToken();
+      updateToken();
+
+      if (checkCollision()) {
+        attemptCatch();
+      }
+
+      scoreEl.innerText = "Score: " + score;
+      requestAnimationFrame(draw);
+    }
+
+    // Controls
+    document.getElementById("leftBtn").onclick = () => basket.x = Math.max(0, basket.x - 25);
+    document.getElementById("rightBtn").onclick = () => basket.x = Math.min(canvas.width - basket.width, basket.x + 25);
+    document.getElementById("catchBtn").onclick = attemptCatch;
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") basket.x = Math.max(0, basket.x - 25);
+      if (e.key === "ArrowRight") basket.x = Math.min(canvas.width - basket.width, basket.x + 25);
+      if (e.key === " " || e.key === "Enter") attemptCatch();
+    });
+
+    // Start game
+    draw();
+  </script>
+</body>
+</html>
+ 
